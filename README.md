@@ -10,26 +10,14 @@ Watching waste collection in Nairobi, two things break the recycling chain befor
 WastePulse fixes both by tracking fill level, weight, material purity, and methane concentration at each collection point, flagging bad batches before pickup, and routing trucks only to bins that actually need service.
 
 ## Architecture
-- **`edge-agent/` (Rust):** Simulates distributed smart bin nodes across Nairobi (Embakasi, Industrial Area, CBD, Kilimani, Westlands, Kasarani) and streams live telemetry (`fill_percent`, `weight_kg`, `purity_score`, `methane_ppm`) over HTTP.
-- **`control-plane/` (Go):** Ingests sensor readings, flags bins with purity under 80% or methane above 500 ppm (`ISOLATE BATCH`), and runs a Haversine nearest-neighbor route optimizer from the Embakasi depot to cut unnecessary driving distance.
-- **`web/` (HTML/JS):** Live operator dashboard showing real-time fill bars, diversion weights, route savings, and manual buttons to test contamination alerts or dispatch pickups.
+- **edge-agent/ (Rust):** Simulates distributed smart bin nodes across Nairobi (Embakasi, Industrial Area, CBD, Kilimani, Westlands, Kasarani) and streams live telemetry over HTTP.
+- **control-plane/ (Go):** Ingests sensor readings, flags bins with purity under 80% or methane above 500 ppm (ISOLATE BATCH), and runs a Haversine nearest-neighbor route optimizer from the Embakasi depot.
+- **web/ (HTML/JS):** Live operator dashboard showing real-time fill bars, diversion weights, route savings, and manual buttons to test contamination alerts or dispatch pickups.
 
 ## Running It Locally
+1. Start the Go backend:
+   cd control-plane && go test -v ./... && go run main.go
+   Open http://localhost:8080 in your browser.
 
-1. **Run the tests and start the Go backend:**
-   ```bash
-   cd control-plane
-   go test -v ./...
-   go run main.go
-   ```
-   Then open `http://localhost:8080` in your browser.
-
-2. **Start the Rust sensor stream (in a second terminal):**
-   ```bash
-   cd edge-agent
-   cargo run --release
-   ```
-
-## What Comes Next
-- Add SQLite/PostgreSQL persistence so historical fill trends and diversion reports survive restarts.
-- Connect a lightweight vision model (ONNX/TensorFlow Lite) on the edge node to classify plastic vs. metal vs. organic waste from camera frames instead of simulated purity scores.
+2. Start the Rust sensor stream (in a second terminal):
+   cd edge-agent && cargo run --release

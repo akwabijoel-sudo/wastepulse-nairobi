@@ -101,6 +101,7 @@
       await refresh();
     }
 
+    async function triggerAction(p) { await fetch(p, {method: "POST"}); await refresh(); }
     async function refresh() {
       try {
         const [binsRes, routeRes] = await Promise.all([
@@ -137,7 +138,7 @@
                   <span>Fill: <b>${b.fill_percent.toFixed(1)}%</b></span> •
                   <span>Weight: <b>${b.weight_kg.toFixed(1)} kg</b></span> •
                   <span>Purity: <b>${b.purity_score.toFixed(1)}%</b></span> •
-                  <span>Methane: <b>${b.methane_ppm.toFixed(0)} ppm</b></span>
+                  <span>Methane: <b>${b.methane_ppm.toFixed(0)} ppm</b></span> <button onclick="triggerAction('/api/simulate-contamination/${b.bin_id}')">Inject Contamination</button> <button onclick="triggerAction('/api/dispatch/${b.bin_id}')">Dispatch Truck</button>
                 </div>
                 <div class="actions">
                   <button class="btn-warn" onclick="triggerAction('/api/simulate-contamination/${b.bin_id}')">Inject Contamination</button>
